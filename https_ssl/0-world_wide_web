@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Audits cmenankiti.tech subdomains and displays their DNS record information
+# shellcheck disable=SC2086
+
+# Function to audit a single subdomain
+audit_subdomain() {
+    local domain=$1
+    local sub=$2
+    
+    # We use dig to get the answer section
+    # awk filters for the A record and formats the output string
+    # We use -v to pass the shell variable 'sub' into awk
+    dig "$sub.$domain" | grep -A1 'ANSWER SECTION:' | grep -v 'ANSWER SECTION:' | \
+    awk -v s="$sub" '{print "The subdomain " s " is a " $4 " record and points to " $5}'
+}
+
+# Mandatory argument: domain
+DOMAIN=$1
+# Optional argument: subdomain
+SUBDOMAIN=$2
+
+if [ -n "$SUBDOMAIN" ]; then
+    # If a specific subdomain was provided
+    audit_subdomain "$DOMAIN" "$SUBDOMAIN"
+else
+    # Default order required by the project
+    audit_subdomain "$DOMAIN" "www"
+    audit_subdomain "$DOMAIN" "lb-01"
+    audit_subdomain "$DOMAIN" "web-01"
+    audit_subdomain "$DOMAIN" "web-02"
+fi
+
